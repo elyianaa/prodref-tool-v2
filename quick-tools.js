@@ -335,7 +335,8 @@ function initQuickTool(kind) {
 
   /* ---------- Run Analysis ---------- */
 
-  el("run").onclick = () => {
+  el("run").onclick = async () => {
+    await withAnalysisLoading(`Analyzing ${title} rows...`, async () => {
     try {
       const entered = parseComponents(el("components").value);
 
@@ -622,6 +623,7 @@ function initQuickTool(kind) {
       el("result").textContent =
         err.message || "Unable to analyse this source.";
     }
+    });
   };
 
   /* ---------- Clipboard Helper ---------- */
