@@ -1444,11 +1444,11 @@ select.stsel {
 }
 @media (max-width: 700px) {
   .v2-top {
-  display: grid;
-  grid-template-columns: 1fr 2fr;
-  grid-template-rows: 340px 340px;
-  gap: 18px;
-}
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    grid-template-rows: 340px 340px;
+    gap: 18px;
+  }
 
   .v2-modal {
     padding: 0;
@@ -1534,7 +1534,11 @@ select.stsel {
   text-align: left;
   font-family: inherit;
   cursor: pointer;
-  transition: background-color .15s, border-color .15s, transform .15s, box-shadow .15s;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s,
+    transform 0.15s,
+    box-shadow 0.15s;
 }
 .src-match-stats .src-match-card:hover {
   background: #e5f0ff;
@@ -1546,6 +1550,118 @@ select.stsel {
   border-color: #3285db;
   box-shadow: inset 0 0 0 1px #3285db;
 }
-.src-match-stats .src-match-card:active { transform: scale(.98); }
-.src-match-stats .src-match-card:focus-visible { outline: 3px solid #3285db; outline-offset: 2px; }
-@media (prefers-reduced-motion: reduce) { .src-match-stats .src-match-card { transition: none; } }
+.src-match-stats .src-match-card:active {
+  transform: scale(0.98);
+}
+.src-match-stats .src-match-card:focus-visible {
+  outline: 3px solid #3285db;
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .src-match-stats .src-match-card {
+    transition: none;
+  }
+}
+
+/* ==========================================
+   ProdRef V2: One-time Tools Typography
+   Applies to Windchill and SAP Quick Tools
+   ========================================== */
+
+#quickWc .v2-card-title h2,
+#quickSap .v2-card-title h2 {
+  font-size: 19px;
+}
+
+#quickWc .hint,
+#quickSap .hint {
+  font-size: 14px;
+}
+
+#quickWc .v2-label,
+#quickSap .v2-label {
+  font-size: 15px;
+}
+
+#quickWc .wctext,
+#quickSap .wctext,
+#quickWc .wctext::placeholder,
+#quickSap .wctext::placeholder {
+  font-size: 15px;
+}
+
+/* Uploaded filename indicator */
+
+#quickWc .quick-uploaded,
+#quickSap .quick-uploaded {
+  display: inline-block;
+  margin: 8px 0;
+  padding: 8px 12px;
+  background: #eaf8ef;
+  border: 1px solid #b7dfca;
+  border-radius: 8px;
+  color: #165c3a;
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* ==========================================
+   ProdRef V2: Full-width One-time Tools
+   Windchill & SAP
+   ========================================== */
+
+/* Reduce unnecessary space around tool */
+.v2-modal-body {
+  padding: 14px 18px;
+}
+
+/* Expand both tool panels */
+.v2-modal-body .v2-tool {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  min-height: 100%;
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Allow results section to use remaining space */
+.v2-modal-body .v2-output {
+  flex: 1 1 auto;
+  min-height: 100px;
+}
+
+/* Give source data more working space */
+.v2-modal-body .v2-source {
+  min-height: 180px;
+}
+
+/* Keep results table scrollable */
+.v2-modal-body .v2-output .table-wrap {
+  max-height: 50vh;
+  overflow: auto;
+}
+
+/* Smaller screens */
+@media (max-width: 700px) {
+  .v2-modal-body {
+    padding: 10px;
+  }
+
+  .v2-modal-body .v2-tool {
+    padding: 16px;
+  }
+}
+/* ProdRef V2: note beside "TEMPORARY WORKSPACE" in the quick tool header */
+.v2-modal-note {
+  margin-left: 10px;
+  font-size: 11px;
+  font-weight: 500;
+  color: #64769b;
+}
+.v2-modal-note::before {
+  content: "•";
+  margin-right: 10px;
+}
