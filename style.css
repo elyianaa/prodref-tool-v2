@@ -1666,24 +1666,39 @@ select.stsel {
   margin-right: 10px;
 }
 
-/* ProdRef V2 home: compact rules, expanded component list on large screens. */
-@media (min-width: 1051px) {
-  .v2-home .v2-top {
-    grid-template-rows: auto minmax(0, 1fr);
-  }
-  .v2-home .v2-top > .v2-info:nth-child(1) {
-    min-height: 0;
-    align-self: start;
-  }
-  .v2-home .v2-top > .v2-info:nth-child(2) {
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
-  }
-  .v2-home .v2-top > .v2-info:nth-child(2) > div:nth-child(2) {
-    flex: 1 1 auto;
-    min-height: 0;
-    max-height: none !important;
-    overflow-y: auto !important;
-  }
+/* Analysis loading indicator, shared by main and quick tools. */
+#analysisBusyOverlay[hidden] { display: none !important; }
+#analysisBusyOverlay {
+  position: fixed; inset: 0; z-index: 2000;
+  display: grid; place-items: center;
+  background: rgba(16,42,67,.25);
+  pointer-events: all;
+}
+.analysis-busy-card {
+  display: flex; align-items: center; gap: 14px;
+  padding: 18px 24px; border-radius: 12px;
+  background: #fff; color: #102a43;
+  box-shadow: 0 12px 40px #102a4340;
+  font-weight: 650; font-size: 15px;
+}
+.analysis-spinner {
+  width: 25px; height: 25px; flex: none;
+  border: 3px solid #cfe2f6; border-top-color: #2190da;
+  border-radius: 50%; animation: analysis-spin .8s linear infinite;
+}
+@keyframes analysis-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .analysis-spinner { animation-duration: 2s; } }
+
+/* Main matchers: same green uploaded-file confirmation as Quick Tools. */
+.main-uploaded {
+  display: block;
+  margin: 8px 0 12px;
+  padding: 8px 12px;
+  background: #eaf8ef;
+  border: 1px solid #b7dfca;
+  border-radius: 8px;
+  color: #165c3a;
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
 }
