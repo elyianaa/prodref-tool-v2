@@ -16,7 +16,7 @@ function renderLanding() {
       </section>
       <div class="v2-modal" id="quickModal" hidden role="dialog" aria-modal="true" aria-labelledby="quickModalTitle">
         <div class="v2-modal-shell">
-          <div class="v2-modal-head"><div><span class="v2-modal-kicker">TEMPORARY WORKSPACE</span><h2 id="quickModalTitle">Where Used Analysis</h2></div><button type="button" class="btn ghost" id="quickModalClose" aria-label="Close analysis popup">Close ✕</button></div>
+          <div class="v2-modal-head"><div><span class="v2-modal-kicker">TEMPORARY WORKSPACE</span><span class="v2-modal-note">Nothing is added to saved workbooks or the workspace.</span><h2 id="quickModalTitle">Where Used Analysis</h2></div><button type="button" class="btn ghost" id="quickModalClose" aria-label="Close analysis popup">Close ✕</button></div>
           <div class="v2-modal-body"><section class="v2-tool" id="quickWc" hidden></section><section class="v2-tool" id="quickSap" hidden></section></div>
         </div>
       </div>
