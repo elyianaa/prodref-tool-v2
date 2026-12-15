@@ -41,6 +41,7 @@ function wcExtract(rows) {
   const f = wcFindHeader(rows);
   if (!f) return null;
   const recs = [];
+  let styleRows = 0; // STYLE rows read, counted before the SN / X exclusion
   for (let i = f.row + 1; i < rows.length; i++) {
     const r = rows[i] || [];
     if (wcNorm(r[f.idx.level]) !== "STYLE") continue;
@@ -48,10 +49,12 @@ function wcExtract(rows) {
       component = wcClean(r[f.idx.input]),
       desc = wcClean(r[f.idx.desc]);
     if (!style || !component) continue;
+    styleRows++;
     const sk = wcNorm(style);
     if (sk.startsWith("SN") || sk.endsWith("X")) continue;
     recs.push({ style, component, desc });
   }
+  recs.rowsRead = styleRows;
   return recs;
 }
 // pasted data: the first row is dropped (merged title row), the header is the row after it
@@ -93,5 +96,11 @@ function wcMatch(recs, req) {
   });
   full.sort((a, b) => nat(a.style, b.style));
   partial.sort((a, b) => b.found - a.found || nat(a.style, b.style));
-  return { req, eligible: recs.length, full, partial };
+  return {
+    req,
+    eligible: recs.length,
+    rowsRead: recs.rowsRead ?? recs.length,
+    full,
+    partial,
+  };
 }
