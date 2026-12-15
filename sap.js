@@ -91,18 +91,25 @@ function parseSapReport(html) {
 // groups report rows by style (material) and checks which styles contain every required component
 function sapBuild(req, recs) {
   const map = new Map();
+
   recs.forEach((r) => {
     const mk = sKey(r.material);
+
+    // Exclude styles starting with SN- or ending with X
+    if (mk.startsWith("SN-") || mk.endsWith("X")) return;
+
     if (!map.has(mk))
       map.set(mk, {
         material: r.material,
         description: r.description || "",
         components: new Set(),
       });
+
     const item = map.get(mk);
     if (!item.description && r.description) item.description = r.description;
     item.components.add(sKey(r.component));
   });
+
   const full = [],
     partial = [];
   for (const item of map.values()) {
