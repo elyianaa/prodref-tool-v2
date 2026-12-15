@@ -462,3 +462,27 @@ function toast(html, undo) {
   clearTimeout(toastT);
   toastT = setTimeout(() => (t.style.display = "none"), undo ? 8000 : 5000);
 }
+
+/* Shared non-blocking visual indicator for both saved and one-time matchers. */
+let analysisBusyCount = 0;
+async function withAnalysisLoading(label, task) {
+  let overlay = document.getElementById("analysisBusyOverlay");
+  if (!overlay) {
+    overlay = document.createElement("div");
+    overlay.id = "analysisBusyOverlay";
+    overlay.setAttribute("role", "status");
+    overlay.setAttribute("aria-live", "polite");
+    overlay.innerHTML = '<div class="analysis-busy-card"><span class="analysis-spinner" aria-hidden="true"></span><span id="analysisBusyLabel"></span></div>';
+    document.body.appendChild(overlay);
+  }
+  document.getElementById("analysisBusyLabel").textContent = label;
+  analysisBusyCount++;
+  overlay.hidden = false;
+  // Yield to the browser so the spinner can paint before synchronous parsing.
+  await new Promise(resolve => setTimeout(resolve, 35));
+  try { return await task(); }
+  finally {
+    analysisBusyCount--;
+    if (!analysisBusyCount) overlay.hidden = true;
+  }
+}
