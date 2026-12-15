@@ -1665,3 +1665,25 @@ select.stsel {
   content: "•";
   margin-right: 10px;
 }
+
+/* ProdRef V2 home: compact rules, expanded component list on large screens. */
+@media (min-width: 1051px) {
+  .v2-home .v2-top {
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .v2-home .v2-top > .v2-info:nth-child(1) {
+    min-height: 0;
+    align-self: start;
+  }
+  .v2-home .v2-top > .v2-info:nth-child(2) {
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .v2-home .v2-top > .v2-info:nth-child(2) > div:nth-child(2) {
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: none !important;
+    overflow-y: auto !important;
+  }
+}
