@@ -63,6 +63,21 @@ function srcHTML(kind, s) {
             <button class="btn ghost sm" data-act="srcDel" data-id="${esc(x.id)}" title="Remove this source">✕</button></div>`,
     )
     .join("")}</div>`;
+  if (kind === "sap") {
+    const latest = list[list.length - 1];
+    const cmp = latest && latest.comparison;
+    if (cmp) {
+      let message = "";
+      if (cmp.status === "match") message = "Manual components match SAP Search Parameters. Analysis used your entered components.";
+      else if (cmp.status === "different") {
+        message = "Component lists do not match. Analysis used your entered components.";
+        if (cmp.missingFromSource.length) message += " Missing from SAP Search Parameters: " + cmp.missingFromSource.join(", ") + ".";
+        if (cmp.missingFromManual.length) message += " Missing from manual input: " + cmp.missingFromManual.join(", ") + ".";
+      } else if (cmp.status === "automatic") message = "Components automatically read from SAP Search Parameters.";
+      else message = "No readable components in SAP Search Parameters. Analysis used your entered components; comparison unavailable.";
+      h += `<div class="${cmp.status === "different" ? "warn" : "hint"}" role="status" style="margin:10px 0;padding:10px;border-radius:8px;background:${cmp.status === "match" ? "#eaf8ef" : cmp.status === "different" ? "#fff6e9" : "#f4f8fd"};overflow-wrap:anywhere">${esc(message)}</div>`;
+    }
+  }
   const c = srcCombine(list);
   if (!c.on.length)
     return (
@@ -78,7 +93,6 @@ function srcHTML(kind, s) {
   );
   h += `<div class="sapstats src-match-stats" aria-label="Match summary">
           <div class="sapstat"><b>${c.comps.length}</b>Eligible components</div>
-          <div class="sapstat"><b>${c.on.reduce((sum, x) => sum + (x.rowsRead ?? x.eligible ?? 0), 0).toLocaleString()}</b>Rows analyzed</div>
           <button type="button" class="sapstat src-match-card ${ui.tab === "full" ? "active" : ""}" data-act="srcTab" data-tab="full" aria-pressed="${ui.tab === "full"}"><b>${c.styles.length}</b>Full matches</button>
           <button type="button" class="sapstat src-match-card ${ui.tab === "partial" ? "active" : ""}" data-act="srcTab" data-tab="partial" aria-pressed="${ui.tab === "partial"}"><b>${partials.length}</b>Partial matches</button>
         </div>`;
@@ -111,22 +125,16 @@ function srcHTML(kind, s) {
   }
   return h;
 }
-// Upload indicators are UI-only, scoped to each saved service part and matcher.
-const mainUploadedFiles = { wc: new Map(), sap: new Map() };
-function mainUploadedBadge(kind, partId) {
-  const filename = mainUploadedFiles[kind].get(partId);
-  return filename
-    ? `<div class="main-uploaded" role="status">&#10003; Uploaded file: ${esc(filename)}</div>`
-    : "";
-}
 function sapBlock(s) {
   const a = s.sapAz;
   return `<div class="azwrap">
           <div class="toolbar"><div><b>SAP Report Matcher</b></div></div>
+          <div class="wchead"><span><b>Components of this batch</b> <span class="hint">optional; separate with commas, semicolons, spaces or new lines</span></span></div>
+          <textarea id="sapComps" class="wctext" rows="2" placeholder="Example: 895046204; 895046252; 900748200">${esc(s.sapComps || "")}</textarea>
+          <div class="hint" style="margin-bottom:8px">If left blank, components are read from SAP Search Parameters. If entered, your list is used and compared with the report.</div>
           <div class="pastebox dropzone" contenteditable="true" data-placeholder="Click here and press Ctrl+V to paste a SAP report (one report = one source), or drag and drop the saved .html file here."></div>
           <div class="sapbar" style="margin:6px 0 0"><button class="btn ghost sm" data-act="sapPick">Choose file…</button><span class="hint">.html, .htm or .txt</span></div>
           <input type="file" id="sapFile" accept=".html,.htm,.txt,text/html,text/plain" hidden>
-          ${mainUploadedBadge("sap", s.id)}
           ${a ? `<div class="azsum"><span>Last insert ${esc(fmtDate(a.at))} from ${esc(a.file)}: added <b>${a.added}</b> styles${a.comps ? ` and <b>${a.comps}</b> components` : ""} (<b>${a.total}</b> styles now in the table).</span></div>` : ""}
           <div id="srcBox">${srcHTML("sap", s)}</div></div>`;
 }
@@ -141,7 +149,6 @@ function wcBlock(s) {
           <div class="sapbar" style="margin:6px 0 0"><button class="btn ghost sm" data-act="wcPick">Choose file…</button><span class="hint">.xlsx, .xls, .xlsm or .csv</span>
             <span class="hint">${data ? `· Data loaded: ${data.recs.length} eligible rows from ${esc(data.file)}. For the next batch, change the components and press Add as new source.` : "· No data loaded yet."}</span></div>
           <input type="file" id="wcFile" accept=".xlsx,.xls,.xlsm,.csv" hidden>
-          ${mainUploadedBadge("wc", s.id)}
           ${a ? `<div class="azsum"><span>Last insert ${esc(fmtDate(a.at))} from ${esc(a.file)}: added <b>${a.added}</b> styles${a.comps ? ` and <b>${a.comps}</b> components` : ""} (<b>${a.total}</b> styles now in the table).</span></div>` : ""}
           <div id="srcBox">${srcHTML("wc", s)}</div></div>`;
 }
@@ -322,10 +329,10 @@ function bindPane() {
       file: d.file,
       comps: d.comps,
       eligible: d.eligible,
-      rowsRead: d.rowsRead ?? d.eligible,
       full: d.full,
       partial: d.partial.slice(0, 500),
       partialAll: d.partial.length,
+      comparison: d.comparison || null,
       on: true,
     });
     srcState(kind, s).off.clear();
@@ -336,7 +343,7 @@ function bindPane() {
       `Batch ${n} added: ${d.full.length} full match${d.full.length === 1 ? "" : "es"} and ${d.partial.length} partial.`,
     );
   }
-  function raw_addWcSource(s) {
+  function addWcSource(s) {
     const data = wcData[s.id],
       req = parseComponents(s.wcComps || "");
     if (!data) {
@@ -352,7 +359,6 @@ function bindPane() {
       file: data.file,
       comps: req,
       eligible: res.eligible,
-      rowsRead: res.rowsRead,
       full: res.full,
       partial: res.partial,
     });
@@ -360,8 +366,6 @@ function bindPane() {
   function applyWcRecs(recs, label) {
     const s = part(state.active);
     wcData[s.id] = { file: label, recs };
-    if (label !== "Pasted data") mainUploadedFiles.wc.set(s.id, label);
-    else mainUploadedFiles.wc.delete(s.id);
     if (parseComponents(s.wcComps || "").length) addWcSource(s);
     else {
       renderPane();
@@ -370,7 +374,7 @@ function bindPane() {
       );
     }
   }
-  function raw_runWcText(text, label) {
+  function runWcText(text, label) {
     if (!text || !text.trim()) {
       toast("Nothing to read: the pasted data is empty.");
       return;
@@ -381,7 +385,7 @@ function bindPane() {
       toast(esc(err.message || "Couldn't read that data."));
     }
   }
-  async function raw_analyzeWcFile(file) {
+  async function analyzeWcFile(file) {
     if (!/\.(xlsx|xlsm|xls|csv)$/i.test(file.name)) {
       toast("Please choose an Excel file (.xlsx, .xls, .xlsm) or a .csv file.");
       return;
@@ -410,21 +414,6 @@ function bindPane() {
         "Couldn't read that file. Try saving it as .xlsx and choose it again.",
       );
     }
-  }
-  function runWcText(...args) {
-    return withAnalysisLoading("Analyzing Windchill rows...", () => raw_runWcText(...args));
-  }
-  function analyzeWcFile(...args) {
-    return withAnalysisLoading("Analyzing Windchill rows...", () => raw_analyzeWcFile(...args));
-  }
-  function runSapText(...args) {
-    return withAnalysisLoading("Analyzing SAP rows...", () => raw_runSapText(...args));
-  }
-  function analyzeSapFile(...args) {
-    return withAnalysisLoading("Analyzing SAP rows...", () => raw_analyzeSapFile(...args));
-  }
-  function addWcSource(...args) {
-    return withAnalysisLoading("Analyzing Windchill rows...", () => raw_addWcSource(...args));
   }
   const srcPicks = (kind, s) => {
     const ui = srcState(kind, s),
@@ -640,15 +629,12 @@ function bindPane() {
     if (tg.classList.contains("wcdrop")) analyzeWcFile(f);
     else analyzeSapFile(f);
   };
-  function applySapData(data, label) {
-    const partId = state.active;
-    if (label !== "Pasted report") mainUploadedFiles.sap.set(partId, label);
-    else mainUploadedFiles.sap.delete(partId);
+  function applySapData(data, label, comparison) {
     addSource("sap", part(state.active), {
+      comparison,
       file: label,
       comps: data.req,
       eligible: data.rowCount,
-      rowsRead: data.rowCount,
       full: data.full.map((x) => ({ style: x.material, desc: x.description })),
       partial: data.partial.map((x) => ({
         style: x.material,
@@ -658,24 +644,31 @@ function bindPane() {
       })),
     });
   }
-  function raw_runSapText(text, label) {
+  function runSapText(text, label) {
     if (!text || !text.trim()) {
       toast("Nothing to read: the pasted text or file is empty.");
       return;
     }
     try {
-      applySapData(parseSapAuto(text), label);
+      const entered = parseComponents(part(state.active).sapComps || "");
+      const fromReport = quickSapSearchMaterials(text);
+      const required = entered.length ? entered : fromReport;
+      if (!required.length) throw Error("No components found. Enter components above or provide SAP Search Parameters with Material entries.");
+      // Same matcher and manual-versus-report comparison as Quick SAP.
+      const matched = quickSapMatch(text, required);
+      const comparison = quickSapCompare(entered, fromReport);
+      applySapData({ req: required, rowCount: matched.rowCount, full: matched.full.map(x => ({ material: x.material, description: x.description })), partial: matched.partial.map(x => ({ material: x.material, description: x.description, matched: x.matched, missing: x.missing })) }, label, comparison);
     } catch (err) {
       toast(esc(err.message || "Couldn't read that report."));
     }
   }
-  async function raw_analyzeSapFile(file) {
+  async function analyzeSapFile(file) {
     if (!/\.(html?|txt)$/i.test(file.name)) {
       toast("Please choose the SAP report saved as .html, .htm or .txt.");
       return;
     }
     try {
-      raw_runSapText(await file.text(), file.name);
+      runSapText(await file.text(), file.name);
     } catch (err) {
       toast("Couldn't read that file.");
     }
@@ -862,9 +855,9 @@ function bindPane() {
       saveCell(e.target, true);
       return;
     }
-    if (e.target.id === "wcComps") {
+    if (e.target.id === "wcComps" || e.target.id === "sapComps") {
       const s = part(state.active);
-      s.wcComps = e.target.value;
+      s[e.target.id === "wcComps" ? "wcComps" : "sapComps"] = e.target.value;
       persist();
     }
   }); // keep typed text saved as you type
