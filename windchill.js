@@ -51,8 +51,8 @@ function wcExtract(rows) {
     if (!style || !component) continue;
     styleRows++;
     const sk = wcNorm(style);
-    if (sk.startsWith("SN") || sk.endsWith("X")) continue;
-    recs.push({ style, component, desc });
+    if (sk.endsWith("X")) continue;
+    recs.push({ style: style.replace(/^SN-/i, ""), component, desc });
   }
   recs.rowsRead = styleRows;
   return recs;
@@ -70,9 +70,11 @@ function parseWcPaste(text) {
 function wcMatch(recs, req) {
   const groups = new Map();
   recs.forEach((r) => {
-    const k = wcNorm(r.style);
+    const base = wcClean(r.style).replace(/^SN-/i, "");
+    if (!base || wcNorm(base).endsWith("X")) return;
+    const k = wcNorm(base);
     if (!groups.has(k))
-      groups.set(k, { style: r.style, desc: r.desc, components: new Set() });
+      groups.set(k, { style: base, desc: r.desc, components: new Set() });
     const g = groups.get(k);
     g.components.add(wcNorm(r.component));
     if (!g.desc && r.desc) g.desc = r.desc;
