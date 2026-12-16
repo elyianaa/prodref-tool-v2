@@ -93,14 +93,14 @@ function sapBuild(req, recs) {
   const map = new Map();
 
   recs.forEach((r) => {
-    const mk = sKey(r.material);
-
-    // Exclude styles starting with SN- or ending with X
-    if (mk.startsWith("SN-") || mk.endsWith("X")) return;
+    const base = sNorm(r.material).replace(/^SN-/i, "");
+    // Merge components for SN- and base styles before matching.
+    if (!base || sKey(base).endsWith("X")) return;
+    const mk = sKey(base);
 
     if (!map.has(mk))
       map.set(mk, {
-        material: r.material,
+        material: base,
         description: r.description || "",
         components: new Set(),
       });
