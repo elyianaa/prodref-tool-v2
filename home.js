@@ -9,10 +9,10 @@ function renderLanding() {
           </div>
           <div style="padding:14px 18px;background:#fff;border:1px solid #d7e2ee;border-radius:12px;box-sizing:border-box;max-height:210px;overflow:auto">
             <ol style="margin:0;padding-left:22px;line-height:1.85">
-              <li>Exclude any values with suffix “X”</li>
-              <li>Strip “SN-” prefix and combine components of matching styles</li>
-              <li>Remove duplicate values</li>
-              <li>Only take styles with all required components</li>
+              <li>Exclude any values with suffix “X”.</li>
+              <li>Strip “SN-” prefix and combine components of matching styles.</li>
+              <li>Remove duplicate values.</li>
+              <li>Only take styles with all required components.</li>
             </ol>
           </div>
         </section>
@@ -24,17 +24,17 @@ function renderLanding() {
             <ul style="margin:0;padding-left:20px;columns:2;column-gap:26px;line-height:1.8">
               <li style="break-inside:avoid">Adhesive</li>
               <li style="break-inside:avoid">Assembly Direction</li>
-              <li style="break-inside:avoid">Cam</li>
+              <li style="break-inside:avoid">CAM</li>
               <li style="break-inside:avoid">Corr</li>
               <li style="break-inside:avoid">Ctn</li>
               <li style="break-inside:avoid">Dollar</li>
               <li style="break-inside:avoid">Extrusion</li>
-              <li style="break-inside:avoid">screws</li>
-              <li style="break-inside:avoid">springs</li>
-              <li style="break-inside:avoid">rivets</li>
+              <li style="break-inside:avoid">Screws</li>
+              <li style="break-inside:avoid">Springs</li>
+              <li style="break-inside:avoid">Rrivets</li>
               <li style="break-inside:avoid">pins</li>
-              <li style="break-inside:avoid">bolts</li>
-              <li style="break-inside:avoid">nuts</li>
+              <li style="break-inside:avoid">Bolts</li>
+              <li style="break-inside:avoid">Nuts</li>
               <li style="break-inside:avoid">Grease</li>
               <li style="break-inside:avoid">Insert</li>
               <li style="break-inside:avoid">Labels</li>
